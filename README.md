@@ -1,291 +1,76 @@
-# 🍔 QSR Demand Forecasting Platform
+# HAVI × NIU — Restaurant Demand Forecasting
 
-> A machine learning forecasting platform developed for the HAVI x Northern Illinois University Hackathon to predict restaurant demand using historical sales, weather, promotions, holidays, and calendar effects.
+**Second-place team project · HAVI × Northern Illinois University forecasting hackathon**
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![LightGBM](https://img.shields.io/badge/LightGBM-ML-green?style=for-the-badge)
-![Scikit Learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+A restaurant demand forecasting case study combining exploratory analysis, time-based validation, and LightGBM to support inventory planning. The project forecasts daily demand at the restaurant–menu-item grain and evaluates errors with weighted mean absolute percentage error (wMAPE).
 
----
+## Recorded results
 
-# Overview
+The [EDA and modeling review](summary_report.qmd) records this September 2025 validation comparison:
 
-Accurate demand forecasting is one of the most important challenges in supply chain and restaurant operations.
+| Model | Validation wMAPE |
+| --- | --- |
+| Prior-year-average baseline | 15.18% |
+| LightGBM | 12.22% |
 
-Overestimating demand increases food waste and inventory costs, while underestimating demand leads to stockouts, lost revenue, and poor customer experiences.
+That is a **2.96 percentage-point reduction**, approximately **19.5% lower error relative to the baseline**. These figures are recorded in the review; they are not a new benchmark run or the competition holdout score.
 
-This project was developed during the **HAVI x Northern Illinois University Demand Forecasting Hackathon**, where our team built a machine learning forecasting pipeline capable of predicting daily menu item demand across multiple restaurants.
+The original project summary describes approximately 1.37 million historical observations and a target of 69,000 forecasts for October–December 2025.
 
-Our solution combined feature engineering, exploratory analysis, time-series validation, and gradient boosting models to generate demand forecasts optimized for business performance.
+## Approach
 
-🥈 **2nd Place Overall**
+- Inspect missing demand observations and compare dropping versus imputation strategies.
+- Build calendar, restaurant, product, weather, and promotional features.
+- Reserve a later time period for validation rather than using a random split.
+- Compare LightGBM with an explicit seasonal baseline.
+- Examine errors by restaurant and category to identify where forecasts are less reliable.
+- Generate forecast submissions and a business-facing readout.
 
----
+Lower wMAPE indicates less absolute error relative to total observed demand. It does not directly measure inventory savings or reductions in food waste.
 
-# Business Problem
+## Explore the work
 
-Quick Service Restaurants (QSRs) require highly accurate demand forecasts to support inventory planning and operational efficiency.
+| Artifact | What it shows |
+| --- | --- |
+| [Data preparation](00_data_prep.qmd) | Cleaning and alternative missing-value treatments |
+| [Baseline](models/01_baseline.qmd) | Reference forecast for comparison |
+| [LightGBM](models/02_lightgbm.qmd) | Model specification, validation, and diagnostics |
+| [Modeling review](summary_report.qmd) | Recorded scorecard and interpretation |
+| [Final deliverable](03_final_deliverable.qmd) | Consolidated analysis and submission work |
+| [Charts](charts/) | Prediction, residual, importance, and subgroup views |
 
-Traditional forecasting methods often struggle to capture changing customer behavior caused by:
+## Tools and reproduction
 
-- Promotions
-- Holidays
-- Weather
-- Local events
-- Seasonal demand
-- Restaurant-specific purchasing patterns
+The repository contains **R/Quarto analysis and Python notebooks**. R dependencies are recorded in [renv.lock](renv.lock); Python dependencies are in [requirements.txt](requirements.txt).
 
-The objective was to build a forecasting model capable of accurately predicting daily demand while minimizing forecasting error using the competition's evaluation metric.
+For the R reports, install R and Quarto, restore the `renv` environment, and obtain the competition datasets. Several CSV files are Git LFS pointers, so a checkout without the LFS objects does not contain the full data. Review the expected paths in each report; preparation outputs are also needed by the model reports.
 
----
+From the project directory:
 
-# Project Objective
-
-Forecast daily demand for every:
-
-- Restaurant
-- Menu Item
-- Date
-
-across the official competition holdout period.
-
-Forecast Window
-
-**October 1, 2025 – December 31, 2025**
-
-Total Predictions
-
-**69,000 forecasts**
-
-Evaluation Metric
-
-**Weighted Mean Absolute Percentage Error (wMAPE)**
-
-Lower scores indicate more accurate business forecasts.
-
----
-
-# Solution Architecture
-
-```
-Historical Restaurant Data
-        │
-        ▼
-Data Cleaning & Validation
-        │
-        ▼
-Exploratory Data Analysis
-        │
-        ▼
-Feature Engineering
-        │
-        ▼
-Time-Based Train / Validation Split
-        │
-        ▼
-LightGBM Forecasting Model
-        │
-        ▼
-Performance Evaluation
-        │
-        ▼
-Submission Generation
+```r
+renv::restore()
 ```
 
----
+Then render the selected report, for example:
 
-# Dataset
-
-The forecasting dataset contains approximately **1.37 million historical observations** covering multiple years of restaurant operations.
-
-The data includes:
-
-- Daily sales
-- Restaurant information
-- Menu items
-- Weather
-- Holidays
-- Promotions
-- Calendar features
-- Local events
-
-Each observation represents a single menu item sold at a specific restaurant on a specific day.
-
----
-
-# Machine Learning Pipeline
-
-## Exploratory Data Analysis
-
-Initial analysis focused on understanding demand behavior through:
-
-- Sales distributions
-- Seasonal trends
-- Restaurant comparisons
-- Category performance
-- Missing value analysis
-- Feature relationships
-
----
-
-## Feature Engineering
-
-Features were engineered to capture historical purchasing behavior while avoiding data leakage.
-
-Examples include:
-
-- Lag features
-- Rolling averages
-- Calendar variables
-- Holiday indicators
-- Weather effects
-- Promotional activity
-- Restaurant characteristics
-
----
-
-## Model Development
-
-The primary forecasting model used **LightGBM**, a gradient boosting framework well suited for structured business data.
-
-The model was selected because it:
-
-- Handles nonlinear relationships
-- Captures feature interactions
-- Performs well on tabular datasets
-- Trains efficiently
-- Provides feature importance for model interpretation
-
----
-
-## Validation Strategy
-
-Rather than randomly splitting the data, the project used **time-based validation** to better simulate real-world forecasting.
-
-This approach ensures future observations are never used during model training, preventing information leakage.
-
-Validation emphasized business realism over maximizing leaderboard performance.
-
----
-
-# Results
-
-🏆 **2nd Place — HAVI x NIU Demand Forecasting Hackathon**
-
-Key accomplishments included:
-
-- End-to-end forecasting workflow
-- Robust feature engineering
-- Time-aware validation
-- Business-focused evaluation
-- High-performing LightGBM model
-
-Performance was measured using **wMAPE**, a metric commonly used in supply chain planning because it prioritizes errors on high-volume products.
-
----
-
-# Visualizations
-
-The repository includes visualizations for:
-
-- Feature Importance
-- Actual vs Predicted Demand
-- Residual Analysis
-- Category Performance
-- Restaurant Performance
-- Forecast Accuracy
-
-These analyses helped identify where the model performed well and where additional feature engineering could improve forecasts.
-
----
-
-# Repository Structure
-
-```
-Havi-Hackathon-2026/
-
-├── data/
-│
-├── models/
-│
-├── charts/
-│
-├── docs/
-│
-├── notebooks/
-│
-├── reports/
-│
-├── requirements.txt
-│
-└── README.md
+```bash
+quarto render summary_report.qmd
 ```
 
----
+For Python exploration:
 
-# Skills Demonstrated
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-- Machine Learning
-- Forecasting
-- Feature Engineering
-- Time Series Validation
-- Supply Chain Analytics
-- Predictive Modeling
-- Python
-- Pandas
-- LightGBM
-- Business Analytics
-- Data Visualization
-- Model Evaluation
+Open the included notebooks in a compatible Jupyter environment. The R and Python artifacts document related iterations and should not be assumed to produce identical model runs.
 
----
+## Skills demonstrated
 
-# Lessons Learned
-
-This project strengthened my understanding of production-style forecasting workflows, including:
-
-- Designing realistic validation strategies
-- Preventing data leakage
-- Building interpretable machine learning models
-- Engineering business-driven features
-- Evaluating models using operational metrics
-- Translating forecasting results into business recommendations
-
----
-
-# Future Improvements
-
-Potential enhancements include:
-
-- Hyperparameter optimization with Optuna
-- Model ensembling
-- Hierarchical forecasting
-- Deep learning forecasting models
-- Automated retraining pipeline
-- MLflow experiment tracking
-- Cloud deployment
-- Interactive forecasting dashboard
-
----
-
-# About Me
-
-I'm passionate about solving business problems using analytics, experimentation, AI, and machine learning.
-
-My interests include:
-
-- Product Analytics
-- Forecasting
-- Supply Chain Analytics
-- AI-powered Decision Support
-- Analytics Engineering
-- Experimentation
-
-Feel free to connect if you'd like to discuss forecasting, analytics engineering, or machine learning.
-
----
+Business forecasting, baseline design, temporal validation, feature engineering, missing-data analysis, error diagnostics, and team-based analytical delivery.
 
 ## License
 
-MIT License
+[MIT](LICENSE).
